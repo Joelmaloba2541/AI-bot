@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+db.sqlite3
+backend/staticfiles/
+backend/media/
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+.npm-cache/
+
+# Local config
+.env
+.env.*
+!.env.example
+
+# Logs / editors / OS
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

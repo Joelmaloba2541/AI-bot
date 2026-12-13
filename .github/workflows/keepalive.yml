@@ -1,0 +1,36 @@
+name: WakeKeeper external cron
+
+# Optional fallback scheduler. cron-job.org or UptimeRobot are more reliable
+# (GitHub can delay scheduled runs and disables them after 60 days of repo
+# inactivity), but this works with zero extra accounts.
+#
+# Required repository secrets:
+#   KEEPALIVE_BASE_URL   e.g. https://wakekeeper.onrender.com
+#   KEEPALIVE_CRON_TOKEN the CRON_TOKEN value from the Render dashboard
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: wakekeeper-cron
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a ping cycle
+        env:
+          BASE_URL: ${{ secrets.KEEPALIVE_BASE_URL }}
+          CRON_TOKEN: ${{ secrets.KEEPALIVE_CRON_TOKEN }}
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$CRON_TOKEN" ]; then
+            echo "Missing KEEPALIVE_BASE_URL or KEEPALIVE_CRON_TOKEN secret." >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 --retry 2 --retry-delay 10 \
+            -X POST "${BASE_URL%/}/api/cron/" \
+            -H "X-Cron-Token: ${CRON_TOKEN}"

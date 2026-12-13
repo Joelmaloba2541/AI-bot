@@ -1,0 +1,42 @@
+# Render Blueprint for WakeKeeper.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# This deploys ONE free web service that serves both the Django API and the
+# built React UI. Free services sleep after 15 minutes without traffic, so set
+# up an external cron after the first deploy (see docs/DEPLOYMENT.md).
+
+services:
+  - type: web
+    name: wakekeeper
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: bash build.sh
+    startCommand: >-
+      python backend/manage.py migrate --noinput &&
+      env -u GUNICORN_CMD_ARGS gunicorn config.wsgi:application
+      --chdir backend
+      --bind 0.0.0.0:$PORT
+      --workers 1
+      --threads 4
+      --timeout 120
+      --access-logfile -
+      --error-logfile -
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PING_TIMEOUT_SECONDS
+        value: "60"
+      - key: SCHEDULER_INTERVAL_SECONDS
+        value: "20"
